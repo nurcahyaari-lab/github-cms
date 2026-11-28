@@ -1,0 +1,79 @@
+package auth
+
+import (
+	"context"
+	"errors"
+	"testing"
+
+	"github.com/nurcahyaari/github-cms/internal/port"
+)
+
+// fakeGitHub knows one valid token, "good", which belongs to login.
+type fakeGitHub struct {
+	port.GitHub
+	token string
+	login string
+}
+
+func (f fakeGitHub) User(context.Context) (port.User, error) {
+	if f.token != "good" {
+		return port.User{}, port.ErrUnauthenticated
+	}
+	return port.User{Login: f.login}, nil
+}
+
+type memTokens map[string]string
+
+func (m memTokens) Get(ctx context.Context, login string) (string, error) {
+	t, ok := m[login]
+	if !ok {
+		return "", port.ErrUnauthenticated
+	}
+	return t, nil
+}
+
+func (m memTokens) Save(ctx context.Context, login, token string) error {
+	m[login] = token
+	return nil
+}
+
+// fakeFactory makes fakeGitHub clients whose valid token belongs to login.
+type fakeFactory struct{ login string }
+
+func (f fakeFactory) ForToken(t string) port.GitHub { return fakeGitHub{token: t, login: f.login} }
+
+func newService(owner string, tokens memTokens) *Service {
+	return NewService("me", tokens, fakeFactory{login: owner})
+}
+
+func TestLogin(t *testing.T) {
+	tokens := memTokens{}
+	u, err := newService("Me", tokens).Login(context.Background(), " good ")
+	if err != nil || u.Login != "Me" {
+		t.Fatalf("u = %+v, err = %v", u, err)
+	}
+	if tokens["Me"] != "good" {
+		t.Fatalf("token not saved: %v", tokens)
+	}
+}
+
+func TestLoginErrors(t *testing.T) {
+	ctx := context.Background()
+	cases := map[string]struct {
+		owner, token string
+		want         error
+	}{
+		"empty":      {"me", "", port.ErrInvalid},
+		"bad token":  {"me", "bad", port.ErrUnauthenticated},
+		"other user": {"someone", "good", port.ErrForbidden},
+	}
+	for name, c := range cases {
+		tokens := memTokens{}
+		if _, err := newService(c.owner, tokens).Login(ctx, c.token); !errors.Is(err, c.want) {
+			t.Errorf("%s: err = %v, want %v", name, err, c.want)
+		}
+		if len(tokens) != 0 {
+			t.Errorf("%s: token saved", name)
+		}
+	}
+}

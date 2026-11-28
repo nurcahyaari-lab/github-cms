@@ -1,0 +1,28 @@
+{{define "content"}}
+<section class="hero">
+  <p class="shell"><span class="ps1-user">{{.Site.Owner.User}}@{{.Site.Owner.Host}}</span> <span class="dim">~ $</span> whoami</p>
+  <h1 class="hero-name">{{.Site.Owner.Name}}<span class="cursor" aria-hidden="true"></span></h1>
+  {{with .Site.Owner.Intro}}<p class="hero-intro">{{.}}</p>{{end}}
+</section>
+
+<section class="block">
+  {{template "prompt" "ls -t posts/"}}
+  {{if .Posts}}{{template "postRows" .Posts}}{{else}}<p class="empty">No posts yet.</p>{{end}}
+  {{if and .MorePosts (.Site.Has "archive")}}<a class="more" href="/archive">cd archive/ →</a>{{end}}
+</section>
+
+{{if and .Tags (.Site.Has "tags")}}
+<section class="block">
+  {{template "prompt" "ls tags/"}}
+  {{template "tagChips" .Tags}}
+</section>
+{{end}}
+
+{{if and .Projects (.Site.Has "projects")}}
+<section class="block">
+  {{template "prompt" "ls projects/ --sort=stars"}}
+  {{template "projectRows" .Projects}}
+  <a class="more" href="/projects">cd projects/ →</a>
+</section>
+{{end}}
+{{end}}

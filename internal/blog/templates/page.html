@@ -1,0 +1,10 @@
+{{define "content"}}
+{{with .Post}}
+{{template "prompt" (printf "cat %s.md" .Slug)}}
+<article class="page paper">
+  <h1 class="post-title">{{.Title}}</h1>
+  {{with .Summary}}<p class="post-lead">{{.}}</p>{{end}}
+  <div class="prose">{{.HTML}}</div>
+</article>
+{{end}}
+{{end}}

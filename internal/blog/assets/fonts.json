@@ -1,0 +1,16 @@
+[
+  { "name": "Inter", "category": "sans-serif", "axes": "ital,wght@0,400;0,500;0,600;0,700;1,400" },
+  { "name": "Geist", "category": "sans-serif", "axes": "wght@400;500;600;700" },
+  { "name": "IBM Plex Sans", "category": "sans-serif", "axes": "ital,wght@0,400;0,500;0,600;0,700;1,400" },
+  { "name": "Source Sans 3", "category": "sans-serif", "axes": "ital,wght@0,400;0,500;0,600;0,700;1,400" },
+  { "name": "Atkinson Hyperlegible", "category": "sans-serif", "axes": "ital,wght@0,400;0,700;1,400" },
+  { "name": "Literata", "category": "serif", "axes": "ital,wght@0,400;0,500;0,600;0,700;1,400" },
+  { "name": "Source Serif 4", "category": "serif", "axes": "ital,wght@0,400;0,500;0,600;0,700;1,400" },
+  { "name": "Newsreader", "category": "serif", "axes": "ital,wght@0,400;0,500;0,600;0,700;1,400" },
+  { "name": "Lora", "category": "serif", "axes": "ital,wght@0,400;0,500;0,600;0,700;1,400" },
+  { "name": "JetBrains Mono", "category": "monospace", "axes": "wght@400;500;700" },
+  { "name": "Geist Mono", "category": "monospace", "axes": "wght@400;500;700" },
+  { "name": "Fira Code", "category": "monospace", "axes": "wght@400;500;700" },
+  { "name": "IBM Plex Mono", "category": "monospace", "axes": "ital,wght@0,400;0,500;0,600;1,400" },
+  { "name": "Source Code Pro", "category": "monospace", "axes": "wght@400;500;700" }
+]

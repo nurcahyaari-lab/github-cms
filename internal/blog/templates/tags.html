@@ -1,0 +1,4 @@
+{{define "content"}}
+{{template "prompt" "ls tags/"}}
+{{if .Tags}}{{template "tagChips" .Tags}}{{else}}<p class="empty">No tags yet.</p>{{end}}
+{{end}}

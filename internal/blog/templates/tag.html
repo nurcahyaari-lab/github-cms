@@ -1,0 +1,7 @@
+{{define "content"}}
+{{with .Tag}}
+{{template "prompt" (printf "grep -l \"#%s\" posts/" (lower .Name))}}
+{{template "postRows" .Posts}}
+<a class="more" href="/tags">cd ../tags →</a>
+{{end}}
+{{end}}

@@ -1,0 +1,55 @@
+{{/* prompt is a shell command line: "$ ls -t posts/". */}}
+{{define "prompt"}}<h2 class="cmd"><span class="ps1">$</span> {{.}}</h2>{{end}}
+
+{{/* postRows lists posts like "ls -t posts/": date, file name, summary. */}}
+{{define "postRows"}}
+<div class="panel">
+  {{- range .}}
+  <article class="row post-row">
+    <time datetime="{{.DateISO}}">{{.DateISO}}</time>
+    <span class="row-main">
+      <a class="row-title row-link" href="{{.URL}}">{{.Title}}</a>
+      {{with .Summary}}<span class="row-text">{{.}}</span>{{end}}
+      {{if .Tags}}<span class="row-tags">{{range .Tags}}<a class="row-tag" href="{{.URL}}">#{{lower .Name}}</a>{{end}}</span>{{end}}
+    </span>
+  </article>
+  {{- end}}
+</div>
+{{end}}
+
+{{/* tagChips links to every tag page, with how many posts each has. */}}
+{{define "tagChips"}}
+<ul class="tag-cloud">
+  {{- range .}}
+  <li><a class="tag" href="{{.URL}}">#{{lower .Name}} <span class="tag-count">{{len .Posts}}</span></a></li>
+  {{- end}}
+</ul>
+{{end}}
+
+{{/* projectRows lists projects like "ls projects/": name, description, stack, stars. */}}
+{{define "projectRows"}}
+<div class="panel">
+  {{- range .}}
+  <div class="row project-row{{if .Featured}} is-featured{{end}}">
+    <span class="row-main">
+      <span class="row-title project-name">{{with .Repo}}<a href="{{.}}" target="_blank" rel="noopener">{{end}}{{.Name}}/{{if .Repo}}</a>{{end}}</span>
+      {{with .Description}}<span class="row-text">{{.}}</span>{{end}}
+      {{if or .URL .Stack}}<span class="project-meta">
+        {{- range .Stack}}<span class="tag">{{lower .}}</span>{{end}}
+        {{- with .URL}}<a class="project-live" href="{{.}}" target="_blank" rel="noopener">open ↗</a>{{end}}
+      </span>{{end}}
+    </span>
+    {{if .Stars}}<span class="project-stars" title="GitHub stars">★ {{.Stars}}</span>{{end}}
+  </div>
+  {{- end}}
+</div>
+{{end}}
+
+{{/* toc is the table of contents of a post. */}}
+{{define "toc"}}
+<ol>
+  {{- range .}}
+  <li class="toc-h{{.Level}}"><a href="#{{.ID}}">{{.Text}}</a></li>
+  {{- end}}
+</ol>
+{{end}}

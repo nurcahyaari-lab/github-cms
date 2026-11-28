@@ -1,0 +1,11 @@
+{{define "content"}}
+{{template "prompt" "ls -lt posts/"}}
+{{range .Years}}
+<section class="block-tight">
+  <h2 class="year"># {{.Year}}</h2>
+  {{template "postRows" .Posts}}
+</section>
+{{else}}
+<p class="empty">No posts yet.</p>
+{{end}}
+{{end}}

@@ -1,0 +1,61 @@
+/* Design tokens: a calm terminal. The site config overrides the palette and fonts
+   (see themeCSS in blog.go). No pure black or white, so long reading stays easy. */
+:root {
+  --bg: #f4f2ec;
+  --surface: #fbfaf6;
+  --text: #23261f;
+  --muted: #5f6459;
+  --accent: #a8660f;
+  --border: #dedbd0;
+  --code: #efece4;
+
+  /* The shell prompt color ("ari@tokyo"). */
+  --prompt: #2f7d4f;
+
+  --prose: color-mix(in srgb, var(--text) 90%, var(--bg));
+  --subtle: color-mix(in srgb, var(--muted) 75%, var(--bg));
+  --grid: color-mix(in srgb, var(--border) 55%, transparent);
+  --selection: color-mix(in srgb, var(--accent) 22%, transparent);
+  --nav-bg: color-mix(in srgb, var(--bg) 90%, transparent);
+  /* Lifts the paper (posts, pages) off the grid. */
+  --paper-shadow: 0 1px 2px color-mix(in srgb, var(--text) 6%, transparent), 0 12px 32px -12px color-mix(in srgb, var(--text) 16%, transparent);
+
+  --syntax-text: #2f332c;
+  --syntax-keyword: #a3482f;
+  --syntax-func: #2f6f9f;
+  --syntax-type: #7a4fa0;
+  --syntax-string: #3f7a3a;
+  --syntax-num: #a8660f;
+  --syntax-comment: #8d9187;
+
+  --font-body: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-heading: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  --bg: #121413;
+  --surface: #171a19;
+  --text: #dcdcd2;
+  --muted: #8f948c;
+  --accent: #e3b062;
+  --border: #262a28;
+  --code: #151817;
+
+  --prompt: #8cc9a0;
+
+  /* A dark page needs a darker, stronger shadow to show any lift. */
+  --paper-shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 14px 36px -12px rgb(0 0 0 / 0.6);
+
+  --syntax-text: #cfcfc4;
+  --syntax-keyword: #d98e73;
+  --syntax-func: #8fb8d9;
+  --syntax-type: #c3a6e0;
+  --syntax-string: #a9c99a;
+  --syntax-num: #e3b062;
+  --syntax-comment: #6b7068;
+
+  color-scheme: dark;
+}

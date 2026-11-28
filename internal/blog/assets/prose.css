@@ -1,0 +1,126 @@
+/* Article text. */
+.prose {
+  max-width: 72ch;
+  color: var(--prose);
+  font-family: var(--font-body);
+  font-size: 0.97rem;
+  line-height: 1.85;
+  overflow-wrap: break-word;
+  text-wrap: pretty;
+}
+.prose > :first-child { margin-top: 0; }
+.prose p, .prose ul, .prose ol, .prose blockquote, .prose table, .prose figure { margin: 1.4em 0; }
+
+.prose h2, .prose h3, .prose h4 {
+  color: var(--text);
+  font-family: var(--font-heading);
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  scroll-margin-top: 5rem;
+}
+.prose h2 { font-size: 1.3em; margin: 2.2em 0 0.8em; }
+.prose h2::before { content: "## "; color: var(--subtle); font-weight: 400; }
+.prose h3::before { content: "### "; color: var(--subtle); font-weight: 400; }
+.prose h3 { font-size: 1.1em; margin: 1.7em 0 0.6em; }
+.prose h4 { font-size: 1em; margin: 1.5em 0 0.5em; }
+.prose .anchor { margin-left: 0.4em; color: var(--subtle); text-decoration: none; opacity: 0; font-weight: 400; }
+.prose :is(h2, h3):hover .anchor { opacity: 1; }
+
+.prose strong { color: var(--text); font-weight: 600; }
+.prose a {
+  color: var(--accent);
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--accent) 35%, transparent);
+  text-underline-offset: 3px;
+}
+.prose a:hover { text-decoration-color: var(--accent); }
+
+.prose ul, .prose ol { padding-left: 1.5em; }
+.prose li { margin: 0.4em 0; padding-left: 0.25em; }
+.prose li::marker { color: var(--subtle); }
+.prose li:has(> input[type="checkbox"]) { list-style: none; margin-left: -1.5em; }
+.prose input[type="checkbox"] { margin-right: 0.5em; accent-color: var(--accent); }
+
+.prose blockquote {
+  margin-inline: 0;
+  padding: 0.25em 0 0.25em 1em;
+  border-left: 2px solid var(--prompt);
+  color: var(--muted);
+  font-style: italic;
+}
+.prose blockquote p { margin: 0.5em 0; }
+
+.prose hr { border: 0; border-top: 1px solid var(--border); margin: 3em 0; }
+.prose img { display: block; max-width: 100%; height: auto; margin: 2em auto; border-radius: 0.6rem; border: 1px solid var(--border); }
+:root[data-theme="dark"] .prose img { filter: brightness(0.92); }
+
+.prose table { display: block; width: max-content; max-width: 100%; overflow-x: auto; border-collapse: collapse; font-size: 0.9em; }
+.prose th, .prose td { padding: 0.55em 0.9em; border-bottom: 1px solid var(--border); text-align: left; }
+.prose th { color: var(--text); font-weight: 600; }
+
+/* Inline code */
+.prose code {
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 0.3rem;
+  padding: 0.15rem 0.4rem;
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  font-variant-ligatures: none;
+}
+
+/* Code blocks: a title bar with the language and a copy button, then the code */
+.prose .code-block { margin: 1.75em 0; }
+.prose .code-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.4rem 0.6rem 0.4rem 1rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-bottom: 0;
+  border-radius: 0.6rem 0.6rem 0 0;
+  color: var(--subtle);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+}
+.prose .copy {
+  border: 1px solid transparent;
+  border-radius: 0.3rem;
+  background: none;
+  color: var(--subtle);
+  font: inherit;
+  padding: 0.1rem 0.5rem;
+  cursor: pointer;
+}
+.prose .copy:hover { color: var(--accent); border-color: var(--border); }
+.prose pre {
+  margin: 0;
+  padding: 1rem 1.1rem;
+  overflow-x: auto;
+  background: var(--code);
+  border: 1px solid var(--border);
+  border-radius: 0 0 0.6rem 0.6rem;
+  color: var(--syntax-text);
+  font-size: 0.85em;
+  line-height: 1.75;
+  tab-size: 4;
+  font-variant-ligatures: none;
+}
+.prose pre code { background: none; border: 0; padding: 0; font-size: 1em; color: inherit; }
+
+/* Syntax colors (Chroma classes) */
+.chroma :is(.k, .kc, .kd, .kn, .kp, .kr, .nt, .ow) { color: var(--syntax-keyword); }
+.chroma :is(.nf, .fm, .nb, .bp, .na, .nd) { color: var(--syntax-func); }
+.chroma :is(.kt, .nc, .nn, .ne) { color: var(--syntax-type); }
+.chroma :is(.s, .s1, .s2, .sa, .sb, .sc, .sd, .se, .sh, .si, .sx, .sr, .ss, .dl) { color: var(--syntax-string); }
+.chroma :is(.m, .mb, .mf, .mh, .mi, .mo, .il) { color: var(--syntax-num); }
+.chroma :is(.c, .c1, .cm, .cs, .ch, .cp, .cpf) { color: var(--syntax-comment); font-style: italic; }
+.chroma .gd { color: var(--syntax-keyword); }
+.chroma .gi { color: var(--syntax-string); }
+
+.prose .footnotes { margin-top: 3em; font-size: 0.875em; }
+.prose .footnotes hr { margin: 2em 0 1em; }

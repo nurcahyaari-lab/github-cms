@@ -1,0 +1,62 @@
+{{define "content"}}
+{{with .Profile}}
+{{template "prompt" "cat about.md"}}
+<article class="about paper">
+  <header class="about-header">
+    {{with .Avatar}}<img class="about-avatar" src="{{.}}" alt="" width="88" height="88">{{end}}
+    <div>
+      <h1 class="post-title">{{.Name}}</h1>
+      {{with .Headline}}<p class="post-lead">{{.}}</p>{{end}}
+      <p class="post-meta">
+        {{with .Location}}<span>{{.}}</span>{{end}}
+        {{with .Email}}<a href="mailto:{{.}}">{{.}}</a>{{end}}
+        {{range .Links}}<a href="{{.URL}}" rel="me noopener" target="_blank">{{lower .Label}} ↗</a>{{end}}
+      </p>
+    </div>
+  </header>
+
+  {{if .Bio}}<div class="prose about-bio">{{.BioHTML}}</div>{{end}}
+
+  {{if .Experience}}
+  <section class="block-tight">
+    <h2 class="year"># experience</h2>
+    <div class="panel">
+      {{- range .Experience}}
+      <div class="row">
+        <span class="row-date">{{.Period}}</span>
+        <span class="row-main">
+          <span class="row-title">{{.Role}}{{with .Company}} <span class="dim">@ {{.}}</span>{{end}}</span>
+          {{with .Description}}<span class="row-text">{{.}}</span>{{end}}
+        </span>
+      </div>
+      {{- end}}
+    </div>
+  </section>
+  {{end}}
+
+  {{if .Skills}}
+  <section class="block-tight">
+    <h2 class="year"># skills</h2>
+    <div class="chips">{{range .Skills}}<span class="tag">{{lower .}}</span>{{end}}</div>
+  </section>
+  {{end}}
+
+  {{if .Education}}
+  <section class="block-tight">
+    <h2 class="year"># education</h2>
+    <div class="panel">
+      {{- range .Education}}
+      <div class="row">
+        <span class="row-date">{{.Period}}</span>
+        <span class="row-main">
+          <span class="row-title">{{.School}}</span>
+          {{with .Degree}}<span class="row-text">{{.}}</span>{{end}}
+        </span>
+      </div>
+      {{- end}}
+    </div>
+  </section>
+  {{end}}
+</article>
+{{end}}
+{{end}}

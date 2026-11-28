@@ -1,0 +1,4 @@
+{{define "content"}}
+{{template "prompt" "ls projects/"}}
+{{if .Projects}}{{template "projectRows" .Projects}}{{else}}<p class="empty">No projects yet.</p>{{end}}
+{{end}}
