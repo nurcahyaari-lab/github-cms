@@ -1,0 +1,23 @@
+@startuml publish-post
+title Publish a post
+autonumber
+actor You
+participant "Admin UI" as UI
+participant Article
+participant Site
+participant Blog
+participant "GitHub Interface" as GI
+participant GitHub
+
+You -> UI : click Publish
+UI -> Article : save the post
+Article -> GI : read the post
+Article -> Site : publish md file
+Site -> GI : get the index
+Site -> Blog : render the pages this post changes
+Blog --> Site : HTML files
+Site -> GI : push md + index + pages
+GI -> GitHub : one commit
+Site --> UI : published
+UI --> You : the blog updates in about a minute
+@enduml

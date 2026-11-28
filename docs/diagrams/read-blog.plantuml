@@ -1,0 +1,10 @@
+@startuml read-blog
+title Read the blog
+autonumber
+actor Reader
+participant "GitHub Pages" as Pages
+
+Reader -> Pages : open a post
+Pages --> Reader : HTML, CSS and JS
+note over Pages : plain files, no CMS code runs
+@enduml

@@ -1,0 +1,28 @@
+@startuml sign-in
+title Sign in
+autonumber
+actor You
+participant "Admin UI" as UI
+participant Auth
+participant Site
+participant "GitHub Interface" as GI
+participant GitHub
+
+You -> UI : paste a GitHub token
+UI -> Auth : sign in
+Auth -> GI : get user information
+GI -> GitHub : GET /user
+GitHub --> GI : the token's owner
+GI --> Auth : the token's owner
+alt not your account
+  Auth --> UI : refused
+else your account
+  Auth -> Auth : save the token, encrypted
+  Auth --> UI : signed in
+  opt the blog is not set up yet
+    UI -> Site : set up the blog
+    Site -> GI : create the repo, turn on Pages, publish
+    GI -> GitHub : one commit
+  end
+end
+@enduml
