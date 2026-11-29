@@ -7,11 +7,15 @@ permissions:
 env:
   REGISTRY: registry.nurcahyaari.lab.internal
   IMAGE: ${{ github.event.repository.name }}
+  SHORT_SHA: ""
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
+      - name: Set short SHA
+        run: echo "SHORT_SHA=$(git rev-parse --short HEAD)" >> "$GITHUB_ENV"
 
       - name: Join tailnet
         uses: tailscale/github-action@v3
@@ -41,7 +45,7 @@ jobs:
         id: build
         with:
           push: true
-          tags: ${{ env.REGISTRY }}/${{ env.IMAGE }}:${{ github.sha }}
+          tags: ${{ env.REGISTRY }}/${{ env.IMAGE }}:${{ env.SHORT_SHA }}
 
       - uses: sigstore/cosign-installer@v3
         with:
