@@ -23,7 +23,7 @@ How it works: [docs/architecture.md](docs/architecture.md).
    make run
    ```
 
-4. Open <http://localhost:8080> and paste your token. On the first sign in it creates the
+4. Open <http://localhost:8080> and enter your GitHub username and token. On the first sign in it creates the
    repo, turns on GitHub Pages and publishes the blog.
 
 ## Development

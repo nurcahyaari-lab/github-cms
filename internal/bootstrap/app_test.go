@@ -7,12 +7,9 @@ import (
 )
 
 func TestBuild(t *testing.T) {
-	app, err := Build(Config{AllowedUser: "Me", SessionKey: "s", SecretKey: "k", DataDir: t.TempDir()})
+	app, err := Build(Config{SessionKey: "s", SecretKey: "k", DataDir: t.TempDir()})
 	if err != nil {
 		t.Fatal(err)
-	}
-	if app.Repo != "me.github.io" {
-		t.Fatalf("repo = %s", app.Repo)
 	}
 
 	rec := httptest.NewRecorder()

@@ -22,9 +22,8 @@ func loadConfig() (bootstrap.Config, error) {
 	}
 
 	required := map[string]string{
-		"ALLOWED_USER": c.AllowedUser,
-		"SESSION_KEY":  c.SessionKey,
-		"SECRET_KEY":   c.SecretKey,
+		"SESSION_KEY": c.SessionKey,
+		"SECRET_KEY":  c.SecretKey,
 	}
 	for k, v := range required {
 		if v == "" {

@@ -10,9 +10,9 @@ import (
 )
 
 func TestGetFallback(t *testing.T) {
-	s := NewService(fake.NewRepo[port.SiteConfig](), &fake.Publisher{}, Default("me"))
-	c, err := s.Get(context.Background())
-	if err != nil || c.Title != "me" {
+	s := NewService(fake.NewRepo[port.SiteConfig](), &fake.Publisher{}, DefaultForOwner)
+	c, err := s.Get(port.WithOwner(context.Background(), "me"))
+	if err != nil || c.Title != "me" || c.URL != "https://me.github.io" {
 		t.Fatalf("c = %+v, err = %v", c, err)
 	}
 }
@@ -20,7 +20,7 @@ func TestGetFallback(t *testing.T) {
 func TestGetFillsMissingColors(t *testing.T) {
 	old := Default("me")
 	old.Theme.Dark.Code = "" // configs from older versions have no code color
-	s := NewService(fake.NewRepo(old), &fake.Publisher{}, Default("me"))
+	s := NewService(fake.NewRepo(old), &fake.Publisher{}, DefaultForOwner)
 	c, err := s.Get(context.Background())
 	if err != nil || c.Theme.Dark.Code != Default("me").Theme.Dark.Code {
 		t.Fatalf("code color = %q, err = %v", c.Theme.Dark.Code, err)
@@ -29,7 +29,7 @@ func TestGetFillsMissingColors(t *testing.T) {
 
 func TestUpdate(t *testing.T) {
 	site := &fake.Publisher{}
-	s := NewService(fake.NewRepo[port.SiteConfig](), site, Default("me"))
+	s := NewService(fake.NewRepo[port.SiteConfig](), site, DefaultForOwner)
 	ctx := context.Background()
 
 	bad := Default("me")

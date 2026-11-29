@@ -6,7 +6,6 @@ import (
 	"crypto/sha256"
 	"net/http"
 	"path/filepath"
-	"strings"
 	"time"
 
 	"github.com/gorilla/sessions"
@@ -32,9 +31,6 @@ import (
 type App struct {
 	// Handler serves the admin UI and the API.
 	Handler http.Handler
-	// Owner and Repo are the GitHub user and the blog repo (<owner>.github.io).
-	Owner string
-	Repo  string
 }
 
 // Build creates and connects every part of the app.
@@ -45,12 +41,11 @@ func Build(cfg Config) (*App, error) {
 	}
 	tokens := token.NewFileStore(filepath.Join(cfg.DataDir, "tokens"), cipher)
 
-	// One app user, so one GitHub client for the <user>.github.io repo.
-	owner := cfg.AllowedUser
-	repo := strings.ToLower(owner) + ".github.io"
-	gh := github.New(token.NewUserSource(tokens, owner), owner, repo)
+	// The signed in user comes from the session on each request, so one GitHub
+	// client works on the <user>.github.io repo of whoever is signed in.
+	gh := github.New(token.NewUserSource(tokens), "", "")
 	// Sign in checks a new token with its own client, before the token is saved.
-	ghFactory := github.NewFactory(owner, repo)
+	ghFactory := github.NewFactory()
 
 	renderer, err := blog.New()
 	if err != nil {
@@ -64,7 +59,7 @@ func Build(cfg Config) (*App, error) {
 	configStore := github.NewStore(gh, codec.JSON[port.SiteConfig]{}, "content", ".json")
 	profileStore := github.NewStore(gh, codec.JSON[port.Profile]{}, "content", ".json")
 	projectStore := github.NewStore(gh, codec.JSON[port.ProjectList]{}, "content", ".json")
-	defaults := siteconfig.Default(owner)
+	defaults := port.ConfigDefaults(siteconfig.DefaultForOwner)
 
 	siteService := site.NewService(site.Deps{
 		GitHub:   gh,
@@ -92,7 +87,7 @@ func Build(cfg Config) (*App, error) {
 		AdminFiles:     web.Admin(),
 	})
 
-	return &App{Handler: router, Owner: owner, Repo: repo}, nil
+	return &App{Handler: router}, nil
 }
 
 // newSessionStore keeps the signed in user in a signed, encrypted cookie for 30 days.

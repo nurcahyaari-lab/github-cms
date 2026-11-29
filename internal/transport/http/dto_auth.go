@@ -3,6 +3,7 @@ package httptransport
 import "github.com/nurcahyaari/github-cms/internal/port"
 
 type LoginRequest struct {
+	Login string `json:"login"`
 	Token string `json:"token"`
 }
 

@@ -144,7 +144,7 @@ type SiteConfigService interface {
 	Get(ctx context.Context) (SiteConfig, error)
 	Update(ctx context.Context, c SiteConfig) (SiteConfig, error)
 	// Defaults is the config of a new blog.
-	Defaults() SiteConfig
+	Defaults(ctx context.Context) SiteConfig
 }
 
 // WithDefaults fills empty fields of c from d. A config saved by an older version

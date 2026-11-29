@@ -79,7 +79,7 @@ func (s *Server) handleGetSiteConfig(w http.ResponseWriter, r *http.Request) {
 
 // handleGetDefaultSiteConfig is GET /api/site/config/defaults: the config of a new blog.
 func (s *Server) handleGetDefaultSiteConfig(w http.ResponseWriter, r *http.Request) {
-	response.Json(w, response.SetData(s.ConfigService.Defaults()))
+	response.Json(w, response.SetData(s.ConfigService.Defaults(r.Context())))
 }
 
 // handleUpdateSiteConfig is PUT /api/site/config.

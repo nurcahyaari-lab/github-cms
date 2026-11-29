@@ -28,7 +28,7 @@ type Service struct {
 	profile  port.Repository[port.Profile]
 	projects port.Repository[port.ProjectList]
 	renderer port.Renderer
-	fallback port.SiteConfig
+	fallback port.ConfigDefaults
 }
 
 type Deps struct {
@@ -41,7 +41,7 @@ type Deps struct {
 	Projects port.Repository[port.ProjectList]
 	Renderer port.Renderer
 	// Fallback is used when the repo has no config yet.
-	Fallback port.SiteConfig
+	Fallback port.ConfigDefaults
 }
 
 func NewService(d Deps) *Service {
@@ -318,9 +318,10 @@ func (s *Service) commitChange(ctx context.Context, msg string, c port.Content, 
 
 // loadSite reads everything but the articles: the config, profile and projects.
 func (s *Service) loadSite(ctx context.Context) (port.Content, error) {
+	fallback := s.fallback(ctx)
 	config, err := s.config.Get(ctx, port.SiteConfigKey)
 	if errors.Is(err, port.ErrNotFound) {
-		config, err = s.fallback, nil
+		config, err = fallback, nil
 	}
 	if err != nil {
 		return port.Content{}, err
@@ -337,7 +338,7 @@ func (s *Service) loadSite(ctx context.Context) (port.Content, error) {
 		projects, err = port.ProjectList{}, nil
 	}
 	return port.Content{
-		Config:   config.WithDefaults(s.fallback),
+		Config:   config.WithDefaults(fallback),
 		Profile:  profile,
 		Projects: projects,
 	}, err

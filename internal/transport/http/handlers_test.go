@@ -21,8 +21,8 @@ type fakeAuth struct {
 	hasToken bool
 }
 
-func (f fakeAuth) Login(ctx context.Context, token string) (port.User, error) {
-	if token != "good" {
+func (f fakeAuth) Login(ctx context.Context, login, token string) (port.User, error) {
+	if token != "good" || login != "me" {
 		return port.User{}, port.ErrUnauthenticated
 	}
 	return port.User{Login: "me"}, nil
@@ -98,11 +98,11 @@ func TestRequiresSavedToken(t *testing.T) {
 func TestLogin(t *testing.T) {
 	e := newTestEnv(t, true)
 
-	if rec := e.do(http.MethodPost, "/api/auth/login", `{"token":"bad"}`, false); rec.Code != http.StatusUnauthorized {
+	if rec := e.do(http.MethodPost, "/api/auth/login", `{"login":"me","token":"bad"}`, false); rec.Code != http.StatusUnauthorized {
 		t.Fatalf("bad token: code = %d", rec.Code)
 	}
 
-	rec := e.do(http.MethodPost, "/api/auth/login", `{"token":"good"}`, false)
+	rec := e.do(http.MethodPost, "/api/auth/login", `{"login":"me","token":"good"}`, false)
 	if rec.Code != http.StatusOK || len(rec.Result().Cookies()) == 0 {
 		t.Fatalf("good token: code = %d, cookies = %v", rec.Code, rec.Result().Cookies())
 	}

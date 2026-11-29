@@ -18,7 +18,8 @@ import (
 
 const apiURL = "https://api.github.com"
 
-// Client implements port.GitHub for one repo.
+// Client implements port.GitHub for one repo. With no owner, it works on the
+// blog repo of the user in the context (see port.WithOwner).
 type Client struct {
 	http   *http.Client
 	base   string
@@ -28,6 +29,7 @@ type Client struct {
 }
 
 // New makes a client for the repo owner/repo that calls GitHub with the token from tokens.
+// An empty owner means the blog repo of the user in the context.
 func New(tokens port.TokenSource, owner, repo string) *Client {
 	return &Client{
 		http:   &http.Client{Timeout: 30 * time.Second},
@@ -38,18 +40,16 @@ func New(tokens port.TokenSource, owner, repo string) *Client {
 	}
 }
 
-// Factory implements port.GitHubFactory: it makes clients for one repo.
-type Factory struct {
-	owner string
-	repo  string
-}
+// Factory implements port.GitHubFactory: it makes clients for the blog repo of
+// the user in the context.
+type Factory struct{}
 
-func NewFactory(owner, repo string) *Factory {
-	return &Factory{owner: owner, repo: repo}
+func NewFactory() *Factory {
+	return &Factory{}
 }
 
 func (f *Factory) ForToken(t string) port.GitHub {
-	return New(staticToken(t), f.owner, f.repo)
+	return New(staticToken(t), "", "")
 }
 
 // staticToken always gives the same token.
@@ -57,8 +57,18 @@ type staticToken string
 
 func (t staticToken) Token(context.Context) (string, error) { return string(t), nil }
 
-func (c *Client) repoPath(p string) string {
-	return "/repos/" + c.owner + "/" + c.repo + p
+// target returns the repo the client works on.
+func (c *Client) target(ctx context.Context) (owner, repo string) {
+	if c.owner != "" {
+		return c.owner, c.repo
+	}
+	owner = port.OwnerFrom(ctx)
+	return owner, port.BlogRepo(owner)
+}
+
+func (c *Client) repoPath(ctx context.Context, p string) string {
+	owner, repo := c.target(ctx)
+	return "/repos/" + owner + "/" + repo + p
 }
 
 // send makes a request. Any status >= 300 becomes an error.
@@ -128,13 +138,14 @@ func (c *Client) User(ctx context.Context) (port.User, error) {
 }
 
 func (c *Client) Repo(ctx context.Context) (port.Repo, error) {
-	r, err := do[port.GitHubRepoResponse](ctx, c, http.MethodGet, c.repoPath(""), nil)
+	r, err := do[port.GitHubRepoResponse](ctx, c, http.MethodGet, c.repoPath(ctx, ""), nil)
 	return r.ToRepo(), err
 }
 
 func (c *Client) CreateRepo(ctx context.Context) (port.Repo, error) {
+	_, repo := c.target(ctx)
 	r, err := do[port.GitHubRepoResponse](ctx, c, http.MethodPost, "/user/repos", port.GitHubCreateRepoRequest{
-		Name:        c.repo,
+		Name:        repo,
 		Description: "My blog, managed by GitHub CMS",
 		AutoInit:    true,
 	})
@@ -142,7 +153,7 @@ func (c *Client) CreateRepo(ctx context.Context) (port.Repo, error) {
 }
 
 func (c *Client) File(ctx context.Context, p string) ([]byte, error) {
-	res, err := c.send(ctx, http.MethodGet, c.repoPath("/contents/"+p), nil, "application/vnd.github.raw+json")
+	res, err := c.send(ctx, http.MethodGet, c.repoPath(ctx, "/contents/"+p), nil, "application/vnd.github.raw+json")
 	if err != nil {
 		return nil, err
 	}
@@ -161,15 +172,16 @@ const dirQuery = `query($owner: String!, $name: String!, $expr: String!) {
 // Dir returns every file in dir with its content, in one GraphQL call.
 // A missing dir returns no files.
 func (c *Client) Dir(ctx context.Context, dir string) ([]port.File, error) {
+	owner, repo := c.target(ctx)
 	res, err := do[port.GitHubDirResponse](ctx, c, http.MethodPost, "/graphql", port.GitHubGraphQLRequest{
 		Query:     dirQuery,
-		Variables: map[string]string{"owner": c.owner, "name": c.repo, "expr": "HEAD:" + dir},
+		Variables: map[string]string{"owner": owner, "name": repo, "expr": "HEAD:" + dir},
 	})
 	switch {
 	case err != nil:
 		return nil, err
 	case res.Data.Repository == nil:
-		return nil, fmt.Errorf("%w: repo %s/%s", port.ErrNotFound, c.owner, c.repo)
+		return nil, fmt.Errorf("%w: repo %s/%s", port.ErrNotFound, owner, repo)
 	case len(res.Errors) > 0:
 		return nil, fmt.Errorf("github: %s", res.Errors[0].Message)
 	case res.Data.Repository.Object == nil:
@@ -191,13 +203,13 @@ func (c *Client) Commit(ctx context.Context, msg string, files []port.File) erro
 	if err != nil {
 		return err
 	}
-	refPath := c.repoPath("/git/refs/heads/" + repo.DefaultBranch)
+	refPath := c.repoPath(ctx, "/git/refs/heads/"+repo.DefaultBranch)
 
 	head, err := do[port.GitHubRefResponse](ctx, c, http.MethodGet, refPath, nil)
 	if err != nil {
 		return err
 	}
-	parent, err := do[port.GitHubCommitResponse](ctx, c, http.MethodGet, c.repoPath("/git/commits/"+head.Object.SHA), nil)
+	parent, err := do[port.GitHubCommitResponse](ctx, c, http.MethodGet, c.repoPath(ctx, "/git/commits/"+head.Object.SHA), nil)
 	if err != nil {
 		return err
 	}
@@ -211,14 +223,14 @@ func (c *Client) Commit(ctx context.Context, msg string, files []port.File) erro
 		entries = append(entries, entry)
 	}
 
-	tree, err := do[port.GitHubSHA](ctx, c, http.MethodPost, c.repoPath("/git/trees"), port.GitHubTreeRequest{
+	tree, err := do[port.GitHubSHA](ctx, c, http.MethodPost, c.repoPath(ctx, "/git/trees"), port.GitHubTreeRequest{
 		BaseTree: parent.Tree.SHA,
 		Tree:     entries,
 	})
 	if err != nil {
 		return err
 	}
-	commit, err := do[port.GitHubSHA](ctx, c, http.MethodPost, c.repoPath("/git/commits"), port.GitHubCommitRequest{
+	commit, err := do[port.GitHubSHA](ctx, c, http.MethodPost, c.repoPath(ctx, "/git/commits"), port.GitHubCommitRequest{
 		Message: msg,
 		Tree:    tree.SHA,
 		Parents: []string{head.Object.SHA},
@@ -239,7 +251,7 @@ func (c *Client) treeEntry(ctx context.Context, f port.File) (port.GitHubTreeEnt
 	case utf8.Valid(f.Content):
 		return port.NewTreeEntryContent(f.Path, string(f.Content)), nil
 	}
-	blob, err := do[port.GitHubSHA](ctx, c, http.MethodPost, c.repoPath("/git/blobs"), port.GitHubBlobRequest{
+	blob, err := do[port.GitHubSHA](ctx, c, http.MethodPost, c.repoPath(ctx, "/git/blobs"), port.GitHubBlobRequest{
 		Content:  base64.StdEncoding.EncodeToString(f.Content),
 		Encoding: "base64",
 	})
@@ -247,22 +259,22 @@ func (c *Client) treeEntry(ctx context.Context, f port.File) (port.GitHubTreeEnt
 }
 
 func (c *Client) Pages(ctx context.Context) (port.Pages, error) {
-	p, err := do[port.GitHubPagesResponse](ctx, c, http.MethodGet, c.repoPath("/pages"), nil)
+	p, err := do[port.GitHubPagesResponse](ctx, c, http.MethodGet, c.repoPath(ctx, "/pages"), nil)
 	return p.ToPages(), err
 }
 
 func (c *Client) EnablePages(ctx context.Context, branch string) (port.Pages, error) {
-	p, err := do[port.GitHubPagesResponse](ctx, c, http.MethodPost, c.repoPath("/pages"), port.NewBranchPagesRequest(branch))
+	p, err := do[port.GitHubPagesResponse](ctx, c, http.MethodPost, c.repoPath(ctx, "/pages"), port.NewBranchPagesRequest(branch))
 	return p.ToPages(), err
 }
 
 func (c *Client) UpdatePages(ctx context.Context, branch string) error {
-	_, err := do[struct{}](ctx, c, http.MethodPut, c.repoPath("/pages"), port.NewBranchPagesRequest(branch))
+	_, err := do[struct{}](ctx, c, http.MethodPut, c.repoPath(ctx, "/pages"), port.NewBranchPagesRequest(branch))
 	return err
 }
 
 func (c *Client) LatestRun(ctx context.Context) (port.Run, error) {
-	res, err := do[port.GitHubRunsResponse](ctx, c, http.MethodGet, c.repoPath("/actions/runs?per_page=1"), nil)
+	res, err := do[port.GitHubRunsResponse](ctx, c, http.MethodGet, c.repoPath(ctx, "/actions/runs?per_page=1"), nil)
 	if err != nil {
 		return port.Run{}, err
 	}

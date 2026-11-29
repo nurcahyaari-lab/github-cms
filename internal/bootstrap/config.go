@@ -5,8 +5,9 @@ import "time"
 // Config is everything the app needs to start. cmd/server reads it from the environment.
 type Config struct {
 	Port string
-	// AllowedUser is the only GitHub user who can sign in. The blog lives in
-	// <AllowedUser>.github.io.
+	// AllowedUser, when set, is the only GitHub user who can sign in. When empty,
+	// any GitHub user can sign in with their username and token. The blog of the
+	// signed in user lives in <user>.github.io.
 	AllowedUser string
 	// SessionKey signs the login cookie; SecretKey encrypts the saved GitHub token.
 	SessionKey string

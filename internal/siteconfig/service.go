@@ -13,25 +13,25 @@ import (
 type Service struct {
 	repo     port.Repository[port.SiteConfig]
 	site     port.Publisher
-	fallback port.SiteConfig
+	fallback port.ConfigDefaults
 }
 
 // NewService uses fallback when the repo has no config yet.
-func NewService(repo port.Repository[port.SiteConfig], site port.Publisher, fallback port.SiteConfig) *Service {
+func NewService(repo port.Repository[port.SiteConfig], site port.Publisher, fallback port.ConfigDefaults) *Service {
 	return &Service{repo: repo, site: site, fallback: fallback}
 }
 
 func (s *Service) Get(ctx context.Context) (port.SiteConfig, error) {
 	c, err := s.repo.Get(ctx, port.SiteConfigKey)
 	if errors.Is(err, port.ErrNotFound) {
-		return s.fallback, nil
+		return s.fallback(ctx), nil
 	}
-	return c.WithDefaults(s.fallback), err
+	return c.WithDefaults(s.fallback(ctx)), err
 }
 
 // Defaults is the config of a new blog.
-func (s *Service) Defaults() port.SiteConfig {
-	return s.fallback
+func (s *Service) Defaults(ctx context.Context) port.SiteConfig {
+	return s.fallback(ctx)
 }
 
 func (s *Service) Update(ctx context.Context, c port.SiteConfig) (port.SiteConfig, error) {
@@ -50,6 +50,11 @@ func (s *Service) Update(ctx context.Context, c port.SiteConfig) (port.SiteConfi
 		return c, err
 	}
 	return c, s.site.Publish(ctx, "Update site config", content, file)
+}
+
+// DefaultForOwner is the config of a new blog for the user in the context.
+func DefaultForOwner(ctx context.Context) port.SiteConfig {
+	return Default(port.OwnerFrom(ctx))
 }
 
 // Default is the config of a new blog for the GitHub user owner.

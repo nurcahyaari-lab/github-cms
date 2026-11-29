@@ -42,34 +42,39 @@ type fakeFactory struct{ login string }
 
 func (f fakeFactory) ForToken(t string) port.GitHub { return fakeGitHub{token: t, login: f.login} }
 
-func newService(owner string, tokens memTokens) *Service {
-	return NewService("me", tokens, fakeFactory{login: owner})
+// newService makes a service whose valid token belongs to owner.
+func newService(allowed, owner string, tokens memTokens) *Service {
+	return NewService(allowed, tokens, fakeFactory{login: owner})
 }
 
 func TestLogin(t *testing.T) {
-	tokens := memTokens{}
-	u, err := newService("Me", tokens).Login(context.Background(), " good ")
-	if err != nil || u.Login != "Me" {
-		t.Fatalf("u = %+v, err = %v", u, err)
-	}
-	if tokens["Me"] != "good" {
-		t.Fatalf("token not saved: %v", tokens)
+	for _, allowed := range []string{"", "me"} {
+		tokens := memTokens{}
+		u, err := newService(allowed, "Me", tokens).Login(context.Background(), " @me ", " good ")
+		if err != nil || u.Login != "Me" {
+			t.Fatalf("allowed %q: u = %+v, err = %v", allowed, u, err)
+		}
+		if tokens["Me"] != "good" {
+			t.Fatalf("allowed %q: token not saved: %v", allowed, tokens)
+		}
 	}
 }
 
 func TestLoginErrors(t *testing.T) {
 	ctx := context.Background()
 	cases := map[string]struct {
-		owner, token string
-		want         error
+		allowed, owner, login, token string
+		want                         error
 	}{
-		"empty":      {"me", "", port.ErrInvalid},
-		"bad token":  {"me", "bad", port.ErrUnauthenticated},
-		"other user": {"someone", "good", port.ErrForbidden},
+		"no username":    {"", "me", "", "good", port.ErrInvalid},
+		"no token":       {"", "me", "me", "", port.ErrInvalid},
+		"bad token":      {"", "me", "me", "bad", port.ErrUnauthenticated},
+		"someone else's": {"", "someone", "me", "good", port.ErrForbidden},
+		"not allowed":    {"me", "someone", "someone", "good", port.ErrForbidden},
 	}
 	for name, c := range cases {
 		tokens := memTokens{}
-		if _, err := newService(c.owner, tokens).Login(ctx, c.token); !errors.Is(err, c.want) {
+		if _, err := newService(c.allowed, c.owner, tokens).Login(ctx, c.login, c.token); !errors.Is(err, c.want) {
 			t.Errorf("%s: err = %v, want %v", name, err, c.want)
 		}
 		if len(tokens) != 0 {

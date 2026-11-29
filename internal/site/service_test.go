@@ -145,7 +145,7 @@ func newService(gh *fakeGitHub) (*Service, *fakeRenderer) {
 		Profile:  github.NewStore(gh, codec.JSON[port.Profile]{}, "content", ".json"),
 		Projects: github.NewStore(gh, codec.JSON[port.ProjectList]{}, "content", ".json"),
 		Renderer: r,
-		Fallback: port.SiteConfig{Title: "Blog"},
+		Fallback: func(context.Context) port.SiteConfig { return port.SiteConfig{Title: "Blog"} },
 	}), r
 }
 

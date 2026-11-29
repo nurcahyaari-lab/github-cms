@@ -24,8 +24,8 @@ func (s *Server) session(r *http.Request) *sessions.Session {
 	return sess
 }
 
-// handleLogin is POST /api/auth/login. It checks the GitHub personal access token,
-// saves it, and signs the user in.
+// handleLogin is POST /api/auth/login. It checks that the GitHub personal access
+// token belongs to the given username, saves it, and signs the user in.
 func (s *Server) handleLogin(w http.ResponseWriter, r *http.Request) {
 	var req LoginRequest
 	if err := response.ReadJSON(r, &req); err != nil {
@@ -33,7 +33,7 @@ func (s *Server) handleLogin(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	user, err := s.AuthService.Login(r.Context(), req.Token)
+	user, err := s.AuthService.Login(r.Context(), req.Login, req.Token)
 	if err != nil {
 		response.Error(w, errorStatus(err), err)
 		return

@@ -6,16 +6,20 @@ import (
 	"github.com/nurcahyaari/github-cms/internal/port"
 )
 
-// UserSource is a port.TokenSource that reads the saved token of one user.
+// UserSource is a port.TokenSource that reads the saved token of the user in the
+// context (see port.WithOwner).
 type UserSource struct {
 	store port.TokenStore
-	login string
 }
 
-func NewUserSource(store port.TokenStore, login string) *UserSource {
-	return &UserSource{store: store, login: login}
+func NewUserSource(store port.TokenStore) *UserSource {
+	return &UserSource{store: store}
 }
 
 func (s *UserSource) Token(ctx context.Context) (string, error) {
-	return s.store.Get(ctx, s.login)
+	login := port.OwnerFrom(ctx)
+	if login == "" {
+		return "", port.ErrUnauthenticated
+	}
+	return s.store.Get(ctx, login)
 }

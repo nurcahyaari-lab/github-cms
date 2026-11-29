@@ -16,8 +16,9 @@ type User struct {
 }
 
 type AuthService interface {
-	// Login checks the personal access token with GitHub, saves it and returns its user.
-	Login(ctx context.Context, token string) (User, error)
+	// Login checks that the personal access token belongs to the GitHub user login,
+	// saves it and returns its user.
+	Login(ctx context.Context, login, token string) (User, error)
 	HasToken(ctx context.Context, login string) bool
 }
 

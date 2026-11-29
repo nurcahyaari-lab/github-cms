@@ -31,7 +31,7 @@ func main() {
 		ReadHeaderTimeout: 10 * time.Second,
 	}
 	go func() {
-		log.Printf("github cms listening on :%s (repo %s/%s, data %s)", cfg.Port, app.Owner, app.Repo, cfg.DataDir)
+		log.Printf("github cms listening on :%s (data %s)", cfg.Port, cfg.DataDir)
 		if err := server.ListenAndServe(); !errors.Is(err, http.ErrServerClosed) {
 			log.Fatalf("http server failed: %v", err)
 		}
