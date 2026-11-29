@@ -38,6 +38,21 @@ jobs:
           password: ${{ secrets.ZOT_PASSWORD }}
 
       - uses: docker/build-push-action@v6
+        id: build
         with:
           push: true
           tags: ${{ env.REGISTRY }}/${{ env.IMAGE }}:${{ github.sha }}
+
+      - uses: sigstore/cosign-installer@v3
+        with:
+          cosign-release: v2.5.0
+
+      - name: Sign image
+        env:
+          COSIGN_KEY: ${{ secrets.COSIGN_PRIVATE_KEY }}
+          COSIGN_PASSWORD: ${{ secrets.COSIGN_PASSWORD }}
+          DIGEST: ${{ steps.build.outputs.digest }}
+        run: |
+          cosign sign --yes --key env://COSIGN_KEY \
+            --allow-http-registry --tlog-upload=false \
+            "$REGISTRY/$IMAGE@$DIGEST"
