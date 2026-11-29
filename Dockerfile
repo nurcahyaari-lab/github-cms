@@ -3,17 +3,17 @@
 # 1. Admin UI
 FROM node:26.13.1-alpine AS admin
 WORKDIR /src
-COPY cms/web/admin/package*.json ./
+COPY web/admin/package*.json ./
 RUN npm ci
-COPY cms/web/admin ./
+COPY web/admin ./
 RUN npm run build
 
 # 2. Go server, with the admin UI and the blog templates embedded
 FROM golang:1.27.4-alpine AS server
 WORKDIR /src
-COPY cms/go.mod cms/go.sum ./
+COPY go.mod go.sum ./
 RUN go mod download
-COPY cms ./
+COPY . ./
 COPY --from=admin /src/dist ./web/admin/dist
 RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/github-cms ./cmd/server \
     && mkdir -p /out/data
