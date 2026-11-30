@@ -24,6 +24,7 @@ type Server struct {
 	ProjectService port.ProjectService
 	MediaService   port.MediaService
 	Verification   port.VerificationService
+	StatsService   port.StatsService
 	// Renderer makes the Appearance preview and lists the fonts.
 	Renderer port.Renderer
 

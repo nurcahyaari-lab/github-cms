@@ -12,6 +12,9 @@
       <p class="post-meta">
         {{if .DateText}}<time datetime="{{.DateISO}}">{{.DateISO}}</time><span>·</span>{{end}}
         <span>{{.Minutes}} min read</span>
+        {{- with $.Site.Analytics}}{{if and .GoatCounter .ShowViews (not $.Theme)}}
+        <span class="views" data-goatcounter="{{.GoatCounter}}" data-path="{{$.Path}}" hidden></span>
+        {{- end}}{{end}}
         {{range .Tags}}<a class="tag" href="{{.URL}}">#{{lower .Name}}</a>{{end}}
       </p>
     </header>

@@ -89,3 +89,30 @@ func TestPreviewDiscussion(t *testing.T) {
 		t.Fatal("preview shows a placeholder, not giscus")
 	}
 }
+
+func TestRenderAnalytics(t *testing.T) {
+	if strings.Contains(render(t)["index.html"], "gc.zgo.at/count.js") {
+		t.Fatal("no counting when it is off")
+	}
+
+	c := testContent()
+	c.Config.Analytics = port.Analytics{GoatCounter: "me"}
+	out := renderFiles(t, c)
+	if !strings.Contains(out["index.html"], `data-goatcounter="https://me.goatcounter.com/count"`) {
+		t.Fatal("every page must count")
+	}
+	if strings.Contains(out["posts/first.html"], `class="views"`) {
+		t.Fatal("the read count is off")
+	}
+
+	c.Config.Analytics.ShowViews = true
+	if !strings.Contains(renderFiles(t, c)["posts/first.html"], `class="views" data-goatcounter="me" data-path="/posts/first"`) {
+		t.Fatal("the post must show its read count")
+	}
+
+	r, _ := New()
+	page, _ := r.Preview(c.Config, "dark")
+	if strings.Contains(string(page), "gc.zgo.at/count.js") || strings.Contains(string(page), `class="views"`) {
+		t.Fatal("the admin preview must not count")
+	}
+}

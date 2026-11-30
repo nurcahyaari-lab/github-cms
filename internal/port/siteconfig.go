@@ -32,9 +32,23 @@ type SiteConfig struct {
 	Share []string `json:"share"`
 	// Discussion turns on comments and reactions under each post.
 	Discussion Discussion `json:"discussion"`
-	Fonts      Fonts      `json:"fonts"`
-	Theme      Theme      `json:"theme"`
+	// Analytics counts the readers.
+	Analytics Analytics `json:"analytics"`
+	Fonts     Fonts     `json:"fonts"`
+	Theme     Theme     `json:"theme"`
 }
+
+// Analytics counts readers with GoatCounter (https://www.goatcounter.com): free
+// for personal sites, no cookies, and the admin reads the numbers from its API.
+type Analytics struct {
+	// GoatCounter is the site code: "me" for me.goatcounter.com. Empty turns counting off.
+	GoatCounter string `json:"goatcounter"`
+	// ShowViews shows how many people read each post, on the post.
+	ShowViews bool `json:"show_views"`
+}
+
+// goatCounterCode is a GoatCounter site code, the first part of its domain.
+var goatCounterCode = regexp.MustCompile(`^[a-z0-9][a-z0-9-]{0,49}$`)
 
 func (SiteConfig) Key() string { return SiteConfigKey }
 
@@ -104,6 +118,7 @@ func (c *SiteConfig) Normalize() {
 	c.URL = strings.TrimRight(strings.TrimSpace(c.URL), "/")
 	c.Description = strings.TrimSpace(c.Description)
 	c.Author = strings.TrimSpace(c.Author)
+	c.Analytics.GoatCounter = strings.ToLower(strings.TrimSpace(c.Analytics.GoatCounter))
 }
 
 // Validate checks the config before it is saved. Colors and fonts end up in the
@@ -114,6 +129,9 @@ func (c SiteConfig) Validate() error {
 	}
 	if u, err := url.Parse(c.URL); c.URL != "" && (err != nil || (u.Scheme != "https" && u.Scheme != "http") || u.Host == "") {
 		return fmt.Errorf("%w: site URL must look like https://me.github.io", ErrInvalid)
+	}
+	if c.Analytics.GoatCounter != "" && !goatCounterCode.MatchString(c.Analytics.GoatCounter) {
+		return fmt.Errorf("%w: the GoatCounter code is the first part of your GoatCounter address, like \"me\" for me.goatcounter.com", ErrInvalid)
 	}
 	if c.Discussion.On() && c.URL == "" {
 		// The blog gives giscus its own theme file, and giscus needs its full URL.

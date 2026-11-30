@@ -14,12 +14,14 @@ import (
 	"github.com/nurcahyaari/github-cms/internal/auth"
 	"github.com/nurcahyaari/github-cms/internal/blog"
 	"github.com/nurcahyaari/github-cms/internal/github"
+	"github.com/nurcahyaari/github-cms/internal/goatcounter"
 	"github.com/nurcahyaari/github-cms/internal/media"
 	"github.com/nurcahyaari/github-cms/internal/port"
 	"github.com/nurcahyaari/github-cms/internal/profile"
 	"github.com/nurcahyaari/github-cms/internal/project"
 	"github.com/nurcahyaari/github-cms/internal/site"
 	"github.com/nurcahyaari/github-cms/internal/siteconfig"
+	"github.com/nurcahyaari/github-cms/internal/stats"
 	"github.com/nurcahyaari/github-cms/internal/token"
 	httptransport "github.com/nurcahyaari/github-cms/internal/transport/http"
 	"github.com/nurcahyaari/github-cms/internal/verification"
@@ -74,16 +76,21 @@ func Build(cfg Config) (*App, error) {
 		Fallback: defaults,
 	})
 
+	configService := siteconfig.NewService(configStore, siteService, gh, defaults)
+	// The GoatCounter API key is a secret too, so it is kept like the GitHub token.
+	statsKeys := token.NewFileStore(filepath.Join(cfg.DataDir, "goatcounter"), cipher)
+
 	router := httptransport.NewRouter(&httptransport.Server{
 		AuthService:    auth.NewService(cfg.AllowedUser, tokens, ghFactory),
 		PostService:    article.NewService(postStore, siteService, port.PostKind),
 		PageService:    article.NewService(pageStore, siteService, port.PageKind),
-		ConfigService:  siteconfig.NewService(configStore, siteService, gh, defaults),
+		ConfigService:  configService,
 		SiteService:    siteService,
 		ProfileService: profile.NewService(profileStore, siteService, gh),
 		ProjectService: project.NewService(projectStore, siteService, gh),
 		MediaService:   media.NewService(gh),
 		Verification:   verification.NewService(gh),
+		StatsService:   stats.NewService(configService, siteService, statsKeys, goatcounter.New()),
 		Renderer:       renderer,
 		Sessions:       newSessionStore(cfg),
 		AdminFiles:     web.Admin(),

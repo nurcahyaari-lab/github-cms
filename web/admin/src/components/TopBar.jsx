@@ -67,6 +67,7 @@ function AvatarMenu({ me }) {
           <Link role="menuitem" to="/pages" onClick={() => setOpen(false)}>Pages</Link>
           <Link role="menuitem" to="/profile" onClick={() => setOpen(false)}>Profile</Link>
           <Link role="menuitem" to="/projects" onClick={() => setOpen(false)}>Projects</Link>
+          <Link role="menuitem" to="/stats" onClick={() => setOpen(false)}>Stats</Link>
           <Link role="menuitem" to="/appearance" onClick={() => setOpen(false)}>Appearance</Link>
           <Link role="menuitem" to="/search-engines" onClick={() => setOpen(false)}>Search engines</Link>
           <hr />

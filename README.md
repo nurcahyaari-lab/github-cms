@@ -33,6 +33,14 @@ Turn them on under **Appearance → Comments and reactions**, each on its own. T
 Saving turns on Discussions for you; you only need to
 [install the giscus app](https://github.com/apps/giscus) on the repo once.
 
+## Visitor stats
+
+Under **Stats**, connect a free [GoatCounter](https://www.goatcounter.com) account (no cookies, no
+consent banner). The admin then shows how many people came and which posts they read the most.
+The API key is saved encrypted in `DATA_DIR`, next to the GitHub token, never in the blog repo.
+You can also show the read count on each post; for that, turn on **Allow adding visitor counts
+on your website** in GoatCounter's settings.
+
 ## Google Search Console
 
 Under **Search engines**, upload the HTML verification file Google gives you

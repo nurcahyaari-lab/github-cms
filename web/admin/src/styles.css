@@ -188,7 +188,7 @@ button { font: inherit; color: inherit; }
   .split-main { padding-bottom: 48px; }
   .split-side { min-height: 0; padding: 32px 0 64px; border-left: 0; border-top: 1px solid var(--line); }
 }
-.page-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.page-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
 .page-head h1 { margin: 0; font-size: clamp(32px, 5vw, 42px); font-weight: 700; letter-spacing: -0.02em; line-height: 1.1; }
 
 .tabs { display: flex; gap: 32px; margin: 40px 0 8px; border-bottom: 1px solid var(--line); }
@@ -491,3 +491,19 @@ select.line-input { cursor: pointer; }
 .file-list li { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 10px 0; border-top: 1px solid var(--line); }
 .file-list a { color: var(--text); text-decoration: none; }
 .file-list a:hover { color: var(--green); }
+
+/* Stats */
+.stat-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 28px 0 8px; }
+.stat-tile { display: flex; flex-direction: column; gap: 4px; padding: 16px; border: 1px solid var(--line); border-radius: 8px; }
+.stat-value { font-size: 28px; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.stat-label { color: var(--muted); font-size: 13px; }
+.stat-list { margin: 16px 0 0; padding: 0; list-style: none; }
+.stat-list li { padding: 10px 0; border-top: 1px solid var(--line); }
+.stat-row { display: flex; justify-content: space-between; gap: 16px; font-size: 15px; }
+.stat-row a { min-width: 0; overflow: hidden; color: var(--text); text-decoration: none; text-overflow: ellipsis; white-space: nowrap; }
+.stat-row a:hover { color: var(--green); }
+.stat-count { color: var(--muted); font-variant-numeric: tabular-nums; }
+.stat-bar { height: 3px; margin-top: 6px; border-radius: 2px; background: var(--green); width: calc(var(--share) * 100%); min-width: 2px; opacity: 0.7; }
+.stat-settings summary { cursor: pointer; font-size: 16px; font-weight: 600; }
+.stat-save { margin-top: 20px; }
+.setting-head p a { color: var(--green); }

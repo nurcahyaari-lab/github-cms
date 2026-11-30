@@ -153,3 +153,20 @@
     if (frame) frame.contentWindow.postMessage({ giscus: { setConfig: { theme: theme() } } }, 'https://giscus.app')
   }).observe(root, { attributes: true, attributeFilter: ['data-theme'] })
 })()
+
+// Read count on posts, from GoatCounter's public counter. It needs "Allow adding
+// visitor counts on your website" in the GoatCounter settings; without it, or before
+// the first visit, the count stays hidden.
+;(function () {
+  var el = document.querySelector('.views[data-goatcounter]')
+  if (!el || !window.fetch) return
+  var url = 'https://' + el.dataset.goatcounter + '.goatcounter.com/counter/' + encodeURIComponent(el.dataset.path) + '.json'
+  fetch(url)
+    .then(function (res) { return res.ok ? res.json() : null })
+    .then(function (data) {
+      if (!data || !data.count) return
+      el.textContent = data.count + (data.count === '1' ? ' read' : ' reads')
+      el.hidden = false
+    })
+    .catch(function () {})
+})()

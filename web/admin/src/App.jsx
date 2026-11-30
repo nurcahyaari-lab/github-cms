@@ -8,6 +8,7 @@ import Appearance from './pages/Appearance.jsx'
 import Profile from './pages/Profile.jsx'
 import Projects from './pages/Projects.jsx'
 import SearchEngines from './pages/SearchEngines.jsx'
+import Stats from './pages/Stats.jsx'
 
 export default function App() {
   // undefined: loading, null: signed out
@@ -46,6 +47,7 @@ export default function App() {
       <Route path="/profile" element={<Profile me={me} />} />
       <Route path="/projects" element={<Projects me={me} />} />
       <Route path="/search-engines" element={<SearchEngines me={me} />} />
+      <Route path="/stats" element={<Stats me={me} />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   )

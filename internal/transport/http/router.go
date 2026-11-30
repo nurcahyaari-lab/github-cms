@@ -54,6 +54,12 @@ func NewRouter(s *Server) *chi.Mux {
 				r.Post("/import", s.handleImportProjects)
 			})
 
+			r.Route("/stats", func(r chi.Router) {
+				r.Get("/", s.handleGetStats)
+				r.Get("/settings", s.handleGetStatsSettings)
+				r.Put("/settings", s.handleUpdateStatsSettings)
+			})
+
 			r.Post("/media", s.handleUploadMedia)
 
 			// Posts and pages share the same handlers. See articleService.
