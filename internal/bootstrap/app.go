@@ -22,6 +22,7 @@ import (
 	"github.com/nurcahyaari/github-cms/internal/siteconfig"
 	"github.com/nurcahyaari/github-cms/internal/token"
 	httptransport "github.com/nurcahyaari/github-cms/internal/transport/http"
+	"github.com/nurcahyaari/github-cms/internal/verification"
 	"github.com/nurcahyaari/github-cms/pkg/codec"
 	"github.com/nurcahyaari/github-cms/pkg/crypto"
 	"github.com/nurcahyaari/github-cms/web"
@@ -77,11 +78,12 @@ func Build(cfg Config) (*App, error) {
 		AuthService:    auth.NewService(cfg.AllowedUser, tokens, ghFactory),
 		PostService:    article.NewService(postStore, siteService, port.PostKind),
 		PageService:    article.NewService(pageStore, siteService, port.PageKind),
-		ConfigService:  siteconfig.NewService(configStore, siteService, defaults),
+		ConfigService:  siteconfig.NewService(configStore, siteService, gh, defaults),
 		SiteService:    siteService,
 		ProfileService: profile.NewService(profileStore, siteService, gh),
 		ProjectService: project.NewService(projectStore, siteService, gh),
 		MediaService:   media.NewService(gh),
+		Verification:   verification.NewService(gh),
 		Renderer:       renderer,
 		Sessions:       newSessionStore(cfg),
 		AdminFiles:     web.Admin(),

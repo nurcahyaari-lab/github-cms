@@ -151,7 +151,8 @@ func (r *Renderer) Render(c port.Content) ([]port.File, error) {
 		return nil, b.err
 	}
 
-	files := append(b.files,
+	files := append(b.files, b.giscus...)
+	files = append(files,
 		port.File{Path: "assets/style.css", Content: []byte(b.style)},
 		port.File{Path: "assets/blog.js", Content: []byte(r.js)},
 		// Tells GitHub Pages to serve the files as they are, without Jekyll.
@@ -203,9 +204,11 @@ func (r *Renderer) RenderPage(c port.Content, slug string) ([]port.File, error) 
 
 // build collects the files of one render. The first error stops it.
 type build struct {
-	r      *Renderer
-	c      port.Content
-	style  string
+	r     *Renderer
+	c     port.Content
+	style string
+	// giscus are the theme files of the comments, when they are on.
+	giscus []port.File
 	site   siteView
 	assets assets
 	posts  []postView // published, newest first
@@ -228,7 +231,7 @@ func (r *Renderer) newBuild(c port.Content) (*build, error) {
 	}
 
 	style := r.styleCSS(c.Config)
-	return &build{
+	b := &build{
 		r:     r,
 		c:     c,
 		style: style,
@@ -240,7 +243,27 @@ func (r *Renderer) newBuild(c port.Content) (*build, error) {
 		},
 		posts: posts,
 		pages: pages,
-	}, nil
+	}
+	if c.Config.Discussion.Ready() && c.Config.URL != "" {
+		b.giscusThemes()
+	}
+	return b, nil
+}
+
+// giscusThemes builds a giscus theme for each color mode, in the blog's colors.
+// giscus loads them from the live blog, so their URLs are full URLs.
+func (b *build) giscusThemes() {
+	cfg := b.c.Config
+	for _, m := range []struct {
+		name string
+		p    port.Palette
+		url  *string
+	}{{"light", cfg.Theme.Light, &b.assets.GiscusLight}, {"dark", cfg.Theme.Dark, &b.assets.GiscusDark}} {
+		css := giscusCSS(m.name, m.p, cfg.Discussion.Comments)
+		file := "assets/giscus-" + m.name + ".css"
+		*m.url = cfg.URL + "/" + file + "?v=" + shortHash(css)
+		b.giscus = append(b.giscus, port.File{Path: file, Content: []byte(css)})
+	}
 }
 
 func (b *build) add(file, tpl string, v view) {
@@ -424,6 +447,29 @@ func (r *Renderer) fontsURL(f port.Fonts) string {
 		families = append(families, family)
 	}
 	return "https://fonts.googleapis.com/css2?" + strings.Join(families, "&") + "&display=swap"
+}
+
+// giscusCSS is a giscus theme: its built-in light or dark theme with the blog's
+// colors on top. With comments off it hides them and keeps only the reactions.
+func giscusCSS(base string, p port.Palette, comments bool) string {
+	var b strings.Builder
+	fmt.Fprintf(&b, "@import url(\"https://giscus.app/themes/%s.css\");\n", base)
+	b.WriteString("main {")
+	for _, kv := range [][2]string{
+		{"canvas-default", p.Background}, {"canvas-overlay", p.Surface}, {"canvas-subtle", p.Surface},
+		{"canvas-inset", p.Code}, {"fg-default", p.Text}, {"fg-muted", p.Muted}, {"fg-subtle", p.Muted},
+		{"border-default", p.Border}, {"border-muted", p.Border}, {"accent-fg", p.Accent},
+	} {
+		if safeColor.MatchString(kv[1]) {
+			fmt.Fprintf(&b, "\n  --color-%s: %s;", kv[0], kv[1])
+		}
+	}
+	b.WriteString("\n}\n")
+	if !comments {
+		// The comment count, the comment box and the comments.
+		b.WriteString(".gsc-comments { display: none !important; }\n")
+	}
+	return b.String()
 }
 
 func shortHash(s string) string {

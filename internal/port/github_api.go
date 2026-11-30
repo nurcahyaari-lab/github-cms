@@ -2,6 +2,7 @@ package port
 
 import (
 	"encoding/json"
+	"slices"
 	"strings"
 	"time"
 )
@@ -256,4 +257,54 @@ func (n GitHubRepoNode) PrimaryLanguageName() string {
 		return ""
 	}
 	return n.PrimaryLanguage.Name
+}
+
+// GitHubUpdateRepoRequest is PATCH /repos/{owner}/{repo}.
+type GitHubUpdateRepoRequest struct {
+	HasDiscussions bool `json:"has_discussions"`
+}
+
+// GitHubDiscussionsResponse is the GraphQL answer with the repo ID and its
+// discussion categories.
+type GitHubDiscussionsResponse struct {
+	Data struct {
+		Repository *struct {
+			ID         string `json:"id"`
+			Name       string `json:"nameWithOwner"`
+			Categories struct {
+				Nodes []GitHubDiscussionCategory `json:"nodes"`
+			} `json:"discussionCategories"`
+		} `json:"repository"`
+	} `json:"data"`
+	Errors []struct {
+		Message string `json:"message"`
+	} `json:"errors"`
+}
+
+type GitHubDiscussionCategory struct {
+	ID   string `json:"id"`
+	Name string `json:"name"`
+}
+
+// DiscussionCategories are the categories giscus may use, best first. In
+// Announcements only the owner and giscus can start a discussion, which is what
+// giscus recommends; General is the fallback.
+var DiscussionCategories = []string{"Announcements", "General"}
+
+// ToDiscussionTarget picks the category for giscus: the first of
+// DiscussionCategories the repo has, or else its first category.
+func (r GitHubDiscussionsResponse) ToDiscussionTarget() (DiscussionTarget, bool) {
+	repo := r.Data.Repository
+	if repo == nil || len(repo.Categories.Nodes) == 0 {
+		return DiscussionTarget{}, false
+	}
+	cats := repo.Categories.Nodes
+	pick := cats[0]
+	for _, name := range DiscussionCategories {
+		if i := slices.IndexFunc(cats, func(c GitHubDiscussionCategory) bool { return strings.EqualFold(c.Name, name) }); i >= 0 {
+			pick = cats[i]
+			break
+		}
+	}
+	return DiscussionTarget{Repo: repo.Name, RepoID: repo.ID, Category: pick.Name, CategoryID: pick.ID}, true
 }

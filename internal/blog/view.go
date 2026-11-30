@@ -64,6 +64,9 @@ type assets struct {
 	ScriptURL    string
 	InlineStyle  template.CSS
 	InlineScript template.JS
+	// GiscusLight and GiscusDark are the comment themes, when comments or reactions are on.
+	GiscusLight string
+	GiscusDark  string
 }
 
 type siteView struct {

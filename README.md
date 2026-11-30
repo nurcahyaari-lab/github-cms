@@ -26,6 +26,18 @@ How it works: [docs/architecture.md](docs/architecture.md).
 4. Open <http://localhost:8080> and enter your GitHub username and token. On the first sign in it creates the
    repo, turns on GitHub Pages and publishes the blog.
 
+## Comments and reactions
+
+Turn them on under **Appearance → Comments and reactions**, each on its own. They use
+[giscus](https://giscus.app), which keeps them in GitHub Discussions of your blog repo.
+Saving turns on Discussions for you; you only need to
+[install the giscus app](https://github.com/apps/giscus) on the repo once.
+
+## Google Search Console
+
+Under **Search engines**, upload the HTML verification file Google gives you
+(`google….html`). It is committed to the root of the blog repo, and publishing never removes it.
+
 ## Development
 
 ```sh

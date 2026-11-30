@@ -37,6 +37,9 @@ func NewRouter(s *Server) *chi.Mux {
 				r.Post("/preview", s.handlePreviewSite)
 				r.Get("/fonts", s.handleListFonts)
 				r.Get("/share-targets", s.handleListShareTargets)
+				r.Get("/verifications", s.handleListVerifications)
+				r.Post("/verifications", s.handleUploadVerification)
+				r.Delete("/verifications/{name}", s.handleDeleteVerification)
 			})
 
 			r.Route("/profile", func(r chi.Router) {

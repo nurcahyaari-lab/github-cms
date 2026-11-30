@@ -116,3 +116,40 @@
     })
   }
 })()
+
+// Comments and reactions: giscus, with the blog's colors in both color modes.
+// The theme follows the reader's color mode, also when they change it.
+;(function () {
+  var box = document.querySelector('.giscus[data-repo]')
+  if (!box) return
+  var root = document.documentElement
+  var theme = function () { return root.dataset.theme === 'light' ? box.dataset.themeLight : box.dataset.themeDark }
+
+  var s = document.createElement('script')
+  s.src = 'https://giscus.app/client.js'
+  s.async = true
+  s.crossOrigin = 'anonymous'
+  var attrs = {
+    'data-repo': box.dataset.repo,
+    'data-repo-id': box.dataset.repoId,
+    'data-category': box.dataset.category,
+    'data-category-id': box.dataset.categoryId,
+    // One discussion per post, found by its path, so it survives title changes.
+    'data-mapping': 'specific',
+    'data-term': box.dataset.term,
+    'data-strict': '1',
+    'data-reactions-enabled': box.dataset.reactions,
+    'data-emit-metadata': '0',
+    'data-input-position': 'top',
+    'data-theme': theme(),
+    'data-lang': 'en',
+    'data-loading': 'lazy'
+  }
+  for (var k in attrs) s.setAttribute(k, attrs[k])
+  box.appendChild(s)
+
+  new MutationObserver(function () {
+    var frame = box.querySelector('iframe.giscus-frame')
+    if (frame) frame.contentWindow.postMessage({ giscus: { setConfig: { theme: theme() } } }, 'https://giscus.app')
+  }).observe(root, { attributes: true, attributeFilter: ['data-theme'] })
+})()

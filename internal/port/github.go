@@ -32,4 +32,5 @@ type GitHub interface {
 	// FeaturedRepos returns the user's pinned repos, or their most starred ones
 	// when nothing is pinned.
 	FeaturedRepos(ctx context.Context) ([]Project, error)
+	DiscussionSetup
 }

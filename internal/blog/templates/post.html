@@ -39,6 +39,21 @@
     </section>
     {{- end}}
 
+    {{- with $.Site.Discussion}}
+    {{- if and .On (or $.Theme $.Assets.GiscusLight)}}
+    <section class="discussion" aria-label="{{if .Comments}}Comments{{else}}Reactions{{end}}">
+      <h2 class="cmd"><span class="ps1">$</span> {{if .Comments}}discuss{{else}}react{{end}} {{$.Post.File}}</h2>
+      {{- if $.Theme}}
+      <p class="discussion-preview">{{if .Comments}}Comments{{if .Reactions}} and reactions{{end}}{{else}}Reactions{{end}} from GitHub Discussions show here on your blog.</p>
+      {{- else}}
+      <div class="giscus" data-repo="{{.Repo}}" data-repo-id="{{.RepoID}}" data-category="{{.Category}}" data-category-id="{{.CategoryID}}"
+        data-term="{{$.Post.URL}}" data-reactions="{{if .Reactions}}1{{else}}0{{end}}"
+        data-theme-light="{{$.Assets.GiscusLight}}" data-theme-dark="{{$.Assets.GiscusDark}}"></div>
+      {{- end}}
+    </section>
+    {{- end}}
+    {{- end}}
+
     {{if or $.Prev $.Next}}
     <nav class="post-nav" aria-label="More posts">
       {{with $.Prev}}<a class="post-nav-prev" href="{{.URL}}"><small>← older</small>{{.Title}}</a>{{end}}

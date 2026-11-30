@@ -6,6 +6,7 @@ import (
 	"context"
 	"encoding/base64"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -306,4 +307,36 @@ func (c *Client) FeaturedRepos(ctx context.Context) ([]port.Project, error) {
 		return nil, fmt.Errorf("github: %s", res.Errors[0].Message)
 	}
 	return res.ToProjects(), nil
+}
+
+const discussionsQuery = `query($owner: String!, $name: String!) {
+  repository(owner: $owner, name: $name) {
+    id nameWithOwner
+    discussionCategories(first: 25) { nodes { id name } }
+  }
+}`
+
+// SetupDiscussions turns on GitHub Discussions for the repo and returns the repo
+// and category giscus should use.
+func (c *Client) SetupDiscussions(ctx context.Context) (port.DiscussionTarget, error) {
+	if _, err := do[struct{}](ctx, c, http.MethodPatch, c.repoPath(ctx, ""), port.GitHubUpdateRepoRequest{HasDiscussions: true}); err != nil {
+		return port.DiscussionTarget{}, err
+	}
+	owner, repo := c.target(ctx)
+	res, err := do[port.GitHubDiscussionsResponse](ctx, c, http.MethodPost, "/graphql", port.GitHubGraphQLRequest{
+		Query:     discussionsQuery,
+		Variables: map[string]string{"owner": owner, "name": repo},
+	})
+	switch {
+	case err != nil:
+		return port.DiscussionTarget{}, err
+	case len(res.Errors) > 0:
+		return port.DiscussionTarget{}, fmt.Errorf("github: %s", res.Errors[0].Message)
+	}
+	t, ok := res.ToDiscussionTarget()
+	if !ok {
+		// GitHub adds the default categories a moment after Discussions turn on.
+		return t, errors.New("GitHub Discussions has no categories yet. Try again in a minute")
+	}
+	return t, nil
 }

@@ -157,6 +157,33 @@ export default function Appearance({ me }) {
               ))}
             </Setting>
 
+            <Setting
+              title="Comments and reactions"
+              hint="Shown under each post. Readers sign in with GitHub, and everything is kept in GitHub Discussions of your blog repo."
+            >
+              {[
+                { key: 'comments', label: 'Comments' },
+                { key: 'reactions', label: 'Reactions (👍 ❤️ 🎉 …) on the post' },
+              ].map((o) => (
+                <label key={o.key} className="check">
+                  <input
+                    type="checkbox"
+                    checked={cfg.discussion?.[o.key] ?? false}
+                    onChange={(e) => update((c) => (c.discussion = { ...c.discussion, [o.key]: e.target.checked }))}
+                  />
+                  {o.label}
+                </label>
+              ))}
+              {(cfg.discussion?.comments || cfg.discussion?.reactions) && (
+                <p className="hint">
+                  Saving turns on Discussions for your repo. Once, also{' '}
+                  <a href="https://github.com/apps/giscus" target="_blank" rel="noreferrer">install the giscus app</a> on{' '}
+                  <code>{cfg.discussion?.repo || `${me.login}/${me.login.toLowerCase()}.github.io`}</code>, which posts them for your readers.
+                  {cfg.discussion?.category && <> They go to the <strong>{cfg.discussion.category}</strong> category.</>}
+                </p>
+              )}
+            </Setting>
+
             <Setting title="Links" hint="Shown in the footer.">
               {(cfg.links ?? []).map((l, i) => (
                 <div key={i} className="link-row">

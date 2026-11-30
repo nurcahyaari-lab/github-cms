@@ -11,14 +11,15 @@ import (
 
 // Service reads and updates the site config. An update rebuilds the blog.
 type Service struct {
-	repo     port.Repository[port.SiteConfig]
-	site     port.Publisher
-	fallback port.ConfigDefaults
+	repo        port.Repository[port.SiteConfig]
+	site        port.Publisher
+	discussions port.DiscussionSetup
+	fallback    port.ConfigDefaults
 }
 
 // NewService uses fallback when the repo has no config yet.
-func NewService(repo port.Repository[port.SiteConfig], site port.Publisher, fallback port.ConfigDefaults) *Service {
-	return &Service{repo: repo, site: site, fallback: fallback}
+func NewService(repo port.Repository[port.SiteConfig], site port.Publisher, discussions port.DiscussionSetup, fallback port.ConfigDefaults) *Service {
+	return &Service{repo: repo, site: site, discussions: discussions, fallback: fallback}
 }
 
 func (s *Service) Get(ctx context.Context) (port.SiteConfig, error) {
@@ -43,6 +44,9 @@ func (s *Service) Update(ctx context.Context, c port.SiteConfig) (port.SiteConfi
 	if err != nil {
 		return c, err
 	}
+	if c.Discussion, err = s.discussion(ctx, content.Config.Discussion, c.Discussion); err != nil {
+		return c, err
+	}
 	content.Config = c
 
 	file, err := s.repo.FileFor(c)
@@ -50,6 +54,26 @@ func (s *Service) Update(ctx context.Context, c port.SiteConfig) (port.SiteConfi
 		return c, err
 	}
 	return c, s.site.Publish(ctx, "Update site config", content, file)
+}
+
+// discussion fills in where the discussions live. The target always comes from
+// the saved config or from GitHub, never from the request. Turning discussions on
+// asks GitHub again, so turning them off and on fixes a deleted category.
+func (s *Service) discussion(ctx context.Context, saved, d port.Discussion) (port.Discussion, error) {
+	if !d.On() {
+		d.DiscussionTarget = saved.DiscussionTarget
+		return d, nil
+	}
+	if saved.Ready() {
+		d.DiscussionTarget = saved.DiscussionTarget
+		return d, nil
+	}
+	t, err := s.discussions.SetupDiscussions(ctx)
+	if err != nil {
+		return d, err
+	}
+	d.DiscussionTarget = t
+	return d, nil
 }
 
 // DefaultForOwner is the config of a new blog for the user in the context.

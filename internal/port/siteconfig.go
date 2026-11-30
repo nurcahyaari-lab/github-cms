@@ -30,11 +30,41 @@ type SiteConfig struct {
 	// Share lists the share buttons under each post, by ShareTarget ID.
 	// Empty hides the share block; missing (nil) means DefaultShare.
 	Share []string `json:"share"`
-	Fonts Fonts    `json:"fonts"`
-	Theme Theme    `json:"theme"`
+	// Discussion turns on comments and reactions under each post.
+	Discussion Discussion `json:"discussion"`
+	Fonts      Fonts      `json:"fonts"`
+	Theme      Theme      `json:"theme"`
 }
 
 func (SiteConfig) Key() string { return SiteConfigKey }
+
+// Discussion is the comments and reactions under each post. They use giscus
+// (https://giscus.app), which keeps them in GitHub Discussions of the blog repo,
+// so readers sign in with GitHub. Comments and reactions turn on and off on their own.
+type Discussion struct {
+	Comments  bool `json:"comments"`
+	Reactions bool `json:"reactions"`
+	// DiscussionTarget is filled by the server when discussions are turned on.
+	DiscussionTarget
+}
+
+// DiscussionTarget is where giscus keeps the discussions: a repo and one of its
+// discussion categories.
+type DiscussionTarget struct {
+	Repo       string `json:"repo,omitempty"` // owner/name
+	RepoID     string `json:"repo_id,omitempty"`
+	Category   string `json:"category,omitempty"`
+	CategoryID string `json:"category_id,omitempty"`
+}
+
+// On reports if comments or reactions are turned on.
+func (d Discussion) On() bool { return d.Comments || d.Reactions }
+
+// Ready reports if the blog can show the discussion: it is on and knows its repo.
+func (d Discussion) Ready() bool {
+	t := d.DiscussionTarget
+	return d.On() && t.Repo != "" && t.RepoID != "" && t.Category != "" && t.CategoryID != ""
+}
 
 // ShareTarget is a way readers can share a post.
 type ShareTarget struct {
@@ -84,6 +114,10 @@ func (c SiteConfig) Validate() error {
 	}
 	if u, err := url.Parse(c.URL); c.URL != "" && (err != nil || (u.Scheme != "https" && u.Scheme != "http") || u.Host == "") {
 		return fmt.Errorf("%w: site URL must look like https://me.github.io", ErrInvalid)
+	}
+	if c.Discussion.On() && c.URL == "" {
+		// The blog gives giscus its own theme file, and giscus needs its full URL.
+		return fmt.Errorf("%w: comments and reactions need the site URL", ErrInvalid)
 	}
 	for _, id := range c.Share {
 		if !isShareTarget(id) {
@@ -138,6 +172,12 @@ type Palette struct {
 // colors returns every color of the palette.
 func (p Palette) colors() []string {
 	return []string{p.Background, p.Surface, p.Text, p.Muted, p.Accent, p.Border, p.Code}
+}
+
+// DiscussionSetup turns on GitHub Discussions for the blog repo and finds the
+// category giscus should use.
+type DiscussionSetup interface {
+	SetupDiscussions(ctx context.Context) (DiscussionTarget, error)
 }
 
 type SiteConfigService interface {

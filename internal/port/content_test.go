@@ -1,6 +1,7 @@
 package port
 
 import (
+	"encoding/json"
 	"errors"
 	"testing"
 	"time"
@@ -100,5 +101,22 @@ func TestSiteConfigValidate(t *testing.T) {
 	c.Theme.Dark.Accent = "red;}"
 	if err := c.Validate(); !errors.Is(err, ErrInvalid) {
 		t.Fatalf("unsafe color: err = %v", err)
+	}
+}
+
+func TestToDiscussionTarget(t *testing.T) {
+	var res GitHubDiscussionsResponse
+	if _, ok := res.ToDiscussionTarget(); ok {
+		t.Fatal("no repo means no target")
+	}
+	body := `{"data":{"repository":{"id":"R_1","nameWithOwner":"me/me.github.io","discussionCategories":{"nodes":[
+		{"id":"C_1","name":"General"},{"id":"C_2","name":"Ideas"},{"id":"C_3","name":"Announcements"}]}}}}`
+	if err := json.Unmarshal([]byte(body), &res); err != nil {
+		t.Fatal(err)
+	}
+	got, ok := res.ToDiscussionTarget()
+	want := DiscussionTarget{Repo: "me/me.github.io", RepoID: "R_1", Category: "Announcements", CategoryID: "C_3"}
+	if !ok || got != want {
+		t.Fatalf("got %+v, want %+v", got, want)
 	}
 }

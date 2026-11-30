@@ -233,3 +233,17 @@ a.tag:hover { color: var(--accent); border-color: var(--accent); }
 .share-btn:hover { color: var(--accent); border-color: var(--accent); }
 .share-native, .share-copy { color: var(--text); }
 .share + .post-nav { margin-top: 2.5rem; }
+
+/* Comments and reactions (giscus) */
+.discussion { margin-top: 3.5rem; padding-top: 1.75rem; border-top: 1px dashed var(--border); }
+.share + .discussion { margin-top: 2.5rem; }
+.discussion + .post-nav { margin-top: 2.5rem; }
+.giscus { min-height: 4rem; }
+.discussion-preview {
+  margin: 0;
+  padding: 1rem;
+  border: 1px dashed var(--border);
+  border-radius: 4px;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
